@@ -13,7 +13,7 @@ class Supplier(Base):
     phone = Column(String)
     products = relationship("Product", back_populates="supplier")
 
-///One to-one relationship between StorageCell and Product
+# One to-one relationship between StorageCell and Product
 class StorageCell(Base):
     """Cell topology of the racking system AS/RS"""
     __tablename__ = "storage_cells"

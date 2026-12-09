@@ -1,5 +1,5 @@
 from fastapi import FastAPI, Depends, HTTPException
-from fastapi.webfiles import webFiles
+from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
@@ -153,7 +153,7 @@ def get_suppliers(db: Session = Depends(get_db)):
     return db.query(Supplier).all()
 
 if os.path.exists("web"):
-    app.mount("/web", webFiles(directory="web"), name="web")
+    app.mount("/web", StaticFiles(directory="web"), name="web")
 
 @app.get("/")
 def serve_ui():
