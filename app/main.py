@@ -90,9 +90,10 @@ def create_product(item: ProductCreate, db: Session = Depends(get_db)):
 
 @app.post("/api/movements")
 def register_movement(data: MovementCreate, db: Session = Depends(get_db)):
-    product = db.query(Product).filter_by(sku=data.sku).first()
+    clean_sku = data.sku.strip()
+    product = db.query(Product).filter(Product.sku.ilike(clean_sku)).first()
     if not product:
-        raise HTTPException(status_code=404, detail="Товар не знайдено")
+        raise HTTPException(status_code=404, detail=f"Товар '{clean_sku}' не знайдено")
     facade = WarehouseFacade(db)
     try:
         doc = facade.process_movement(product, data.movement_type, data.quantity)

@@ -48,7 +48,10 @@
     <div class="row">
         <div class="col-md-7">
             <div class="card shadow-sm mb-4">
-                <div class="card-header bg-primary text-white">Залишки товарів на складі</div>
+                <div class="card-header bg-primary text-white d-flex justify-content-between">
+                    <span>Залишки товарів на складі</span>
+                    <small class="opacity-75">Клікніть на рядок для швидкого вибору</small>
+                </div>
                 <div class="card-body p-0">
                     <table class="table table-hover mb-0">
                         <thead>
@@ -64,7 +67,7 @@
                 <div class="card-body">
                     <div class="row g-2">
                         <div class="col-md-4">
-                            <input type="text" id="mov-sku" class="form-control" placeholder="Артикул (RFID-88412)">
+                            <select id="mov-sku" class="form-select"></select>
                         </div>
                         <div class="col-md-4">
                             <select id="mov-type" class="form-select">
@@ -146,7 +149,7 @@ async function loadData() {
     ).join('');
 
     document.getElementById('products-table').innerHTML = products.map(p => `
-        <tr class="${p.low_stock ? 'table-danger' : ''}">
+        <tr style="cursor: pointer" onclick="document.getElementById('mov-sku').value='${p.sku}'" class="${p.low_stock ? 'table-danger' : ''}">
             <td><code>${p.sku}</code></td>
             <td>${p.name}</td>
             <td>${p.cell}</td>
@@ -154,6 +157,14 @@ async function loadData() {
             <td>${p.price} грн</td>
         </tr>
     `).join('');
+
+    const currentSku = document.getElementById('mov-sku').value;
+    document.getElementById('mov-sku').innerHTML = products.map(p =>
+        `<option value="${p.sku}">${p.sku} — ${p.name}</option>`
+    ).join('');
+    if (currentSku && products.some(p => p.sku === currentSku)) {
+        document.getElementById('mov-sku').value = currentSku;
+    }
 
     document.getElementById('cells-grid').innerHTML = cells.map(c => `
         <div class="col-4">
@@ -178,7 +189,7 @@ async function loadData() {
 
 async function submitMovement() {
     const payload = {
-        sku: document.getElementById('mov-sku').value,
+        sku: document.getElementById('mov-sku').value.trim(),
         movement_type: document.getElementById('mov-type').value,
         quantity: parseInt(document.getElementById('mov-qty').value)
     };
@@ -191,8 +202,8 @@ async function submitMovement() {
 
 async function addProduct() {
     const payload = {
-        sku: document.getElementById('new-sku').value,
-        name: document.getElementById('new-name').value,
+        sku: document.getElementById('new-sku').value.trim(),
+        name: document.getElementById('new-name').value.trim(),
         quantity: parseInt(document.getElementById('new-qty').value),
         min_stock: parseInt(document.getElementById('new-min').value),
         price: parseFloat(document.getElementById('new-price').value),
