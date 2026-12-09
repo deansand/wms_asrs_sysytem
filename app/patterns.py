@@ -103,6 +103,9 @@ class WarehouseFacade:
     def process_movement(self, product, movement_type: str, quantity: int):
         from app.models import StockMovement
 
+        if quantity <= 0:
+            raise ValueError("Кількість товару в операції має бути більшою за 0!")
+
         if movement_type == "IN":
             product.quantity += quantity
             creator = ReceiptInvoiceCreator()
