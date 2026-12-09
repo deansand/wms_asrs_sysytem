@@ -4,6 +4,7 @@ from datetime import datetime
 
 Base = declarative_base()
 
+#One to-many relationship between Supplier and Product
 class Supplier(Base):
     __tablename__ = "suppliers"
     id = Column(Integer, primary_key=True, index=True)
@@ -12,6 +13,7 @@ class Supplier(Base):
     phone = Column(String)
     products = relationship("Product", back_populates="supplier")
 
+///One to-one relationship between StorageCell and Product
 class StorageCell(Base):
     """Cell topology of the racking system AS/RS"""
     __tablename__ = "storage_cells"
@@ -22,6 +24,7 @@ class StorageCell(Base):
     status = Column(String, default="FREE")
     product = relationship("Product", back_populates="cell", uselist=False)
 
+# Many-to-one relationship between Product and Supplier, and one-to-many relationship between Product and StockMovement
 class Product(Base):
     __tablename__ = "products"
     id = Column(Integer, primary_key=True, index=True)
@@ -37,6 +40,7 @@ class Product(Base):
     cell = relationship("StorageCell", back_populates="product")
     movements = relationship("StockMovement", back_populates="product")
 
+# Many-to-one relationship between StockMovement and Product
 class StockMovement(Base):
     __tablename__ = "stock_movements"
     id = Column(Integer, primary_key=True, index=True)
